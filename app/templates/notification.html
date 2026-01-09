@@ -1,0 +1,145 @@
+{% extends "dashboard_1.html" %}
+{% block content %}
+<style>
+    body {
+        scroll-behavior: smooth;
+    }
+
+    .card-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .notification-card {
+        position: relative;
+        flex: 1 1 calc(33.333% - 20px); /* Three cards per row */
+        max-width: calc(33.333% - 20px);
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .notification-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.25rem;
+        color: #333;
+    }
+
+    .notification-card p {
+        margin: 5px 0;
+        font-size: 1rem;
+        color: #555;
+    }
+
+    .notification-card small {
+        display: block;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .trash-button {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #ff6961;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s ease-in-out;
+    }
+
+    .trash-button:hover {
+        background-color: #d9534f;
+    }
+
+    .no-notifications {
+        font-size: 1.2rem;
+        color: #888;
+        text-align: center;
+        margin-top: 20px;
+    }
+</style>
+
+<h1 class="mb-6">Notifications</h1>
+{% if notifications %}
+<div class="card-container">
+    {% for notification in notifications %}
+        <div class="notification-card" id="notification-{{ notification.id }}">
+            <button class="trash-button" onclick="archiveNotification('{{ notification.id }}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7L5 7M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2m0 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7m3 4v6m4-6v6" />
+                </svg>
+            </button>
+            <h3 class="mb-6 text-primary">{{ notification.notification_type.capitalize() }} Notification</h3>
+            <p><strong>{{ notification.title.upper() }}</strong></p>
+            <p>{{ notification.message }}</p>
+
+            {% if notification.product %}
+                <small><strong>Product Name:</strong> {{ notification.product.name }}</small>
+                <small><strong>Brand:</strong> {{ notification.product.brand }}</small>
+                <small><strong>Category:</strong> {{ notification.product.category }}</small>
+            {% endif %}
+
+            {% if notification.created_at %}
+                <small><strong>Date:</strong> {{ notification.created_at.strftime('%Y-%m-%d %I:%M %p') }}</small>
+            {% else %}
+                <small><strong>Date:</strong> Not available</small>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+    <div class="no-notifications">No notifications available.</div>
+{% endif %}
+
+<script>
+    function archiveNotification(notificationId) {
+        fetch(`/archive/notification/${notificationId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => {
+                    throw new Error(data.message || "An error occurred.");
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+
+                const notificationElement = document.getElementById(`notification-${notificationId}`);
+                if (notificationElement) {
+                    notificationElement.remove();
+                }
+            } else {
+                alert(`Error: ${data.message}`);
+            }
+        })
+        .catch(error => {
+            alert(`Error: ${error.message}`);
+            console.error("Error:", error);
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,178 @@
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        scroll-behavior: smooth;
+        background-color: #f9f9f9;
+    }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+
+
+    .card-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .notification-card {
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 15px;
+        background-color: #fff;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        position: relative;
+        transition: transform 0.2s;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .notification-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.2em;
+        color: #333;
+    }
+
+    .notification-card p {
+        margin: 5px 0;
+        color: #555;
+    }
+
+    .notification-card small {
+        display: block;
+        color: #666;
+    }
+
+    .trash-button {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #ff6961;
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .trash-button:hover {
+        background-color: #d9534f;
+    }
+
+    .trash-button:focus {
+        outline: none;
+    }
+
+    .trash-button svg {
+        width: 16px;
+        height: 16px;
+    }
+</style>
+<div class="modal-body" id="notificationBody">
+    {% for notification in notifications %}
+        <div class="notification-card" id="notification-{{ notification.id }}">
+            <button class="trash-button" onclick="archiveNotification('{{ notification.id }}')">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7L5 7M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2m0 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7m3 4v6m4-6v6" />
+                </svg>  
+            </button>
+            <h3>{{ notification.title }}</h3>
+            <p>{{ notification.message }}</p>
+            <small>Product Name: {{ notification.product.name }}</small>
+            <small>Product Image: <img src="{{ notification.product.image }}" alt="{{ notification.product.name }}" style="width: 50px; height: auto;"></small><br>
+            <small>Product Brand: {{ notification.product.brand }}</small>
+            <small>Product Category: {{ notification.product.category }}</small>
+            <small>Created At: {{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+    {% endfor %}
+    {% if notifications|length == 0 %}
+        <p>No notifications available.</p>
+    {% endif %}
+</div>
+
+
+<!-- <h1>Promotions</h1>
+<div class="card-container">
+    {% for notification in promotions %}
+    <div class="notification-card" title="Archive this notification" id="notification-{{ notification.id }}">
+        <button class="trash-button" onclick="archiveNotification('{{ notification.id }}')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7L5 7M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2m0 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7m3 4v6m4-6v6" />
+            </svg>
+            <span class="visually-hidden">Archive</span>
+        </button>
+        <h3>Promotion</h3>
+        <p>{{ notification.message }}</p>
+        <small>Product ID: {{ notification.product_id }}</small>
+        <small>Product Brand: {{ notification.product.brand }}</small>
+        <small>Product Category: {{ notification.product.category }}</small>
+        <small>Price: {{ notification.product.price }}</small>
+        {% if notification.created_at %}
+            <small>Created At: {{ notification.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+        {% else %}
+            <small>Created At: Not available</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<h1>New Products</h1>
+<div class="card-container">
+    {% for notification in new_products %}
+    <div class="notification-card" id="notification-{{ notification.id }}">
+        <button class="trash-button" onclick="archiveNotification('{{ notification.id }}')">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7L5 7M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2m0 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7m3 4v6m4-6v6" />
+            </svg>  
+        </button>
+        <h3>New Product</h3>
+        <p>{{ notification.message }}</p>
+        <small>Product ID: {{ notification.product_id }}</small>
+        <small>Product Brand: {{ notification.product.brand }}</small>
+        <small>Product Category: {{ notification.product.category }}</small>
+        <small>Price: {{ notification.product.price }}</small>
+        {% if notification.created_at %}
+            <small>Created At: {{ notification.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+        {% else %}
+            <small>Created At: Not available</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div> -->
+
+<script>
+    function archiveNotification(notificationId) {
+        fetch(`/archive_notification/${notificationId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log(data.message);
+                document.getElementById(`notification-${notificationId}`).remove();
+            } else {
+                console.error("Failed to archive notification:", data.message);
+            }
+        })
+        .catch(error => console.error("Error:", error));
+    }
+</script>
